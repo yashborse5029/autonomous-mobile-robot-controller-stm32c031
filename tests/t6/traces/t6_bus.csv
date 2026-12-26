@@ -1,0 +1,13 @@
+t_us,source,value
+1000,seq,0
+1000,expect_class,0
+2000,seq,1
+2000,expect_class,0
+3000,seq,3
+3000,expect_class,1
+4000,seq,2
+4000,expect_class,3
+5000,seq,2
+5000,expect_class,2
+6000,seq,4
+6000,expect_class,0

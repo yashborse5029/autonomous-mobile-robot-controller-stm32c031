@@ -1,0 +1,17 @@
+get_filename_component(ROOT ${CMAKE_CURRENT_LIST_DIR}/.. ABSOLUTE)
+if(NOT CC)
+    set(CC gcc)
+endif()
+set(FLAGS -std=c11 -O2 -Wall -Wextra -Werror -I${ROOT}/echo/inc -I${ROOT}/quad/inc
+    -I${ROOT}/step/inc -I${ROOT}/bus/inc -I${ROOT}/nav)
+set(SUFFIX "")
+if(CMAKE_HOST_WIN32)
+    set(SUFFIX .exe)
+    list(APPEND FLAGS -static)
+endif()
+set(MODULES echo/src/echo_sentinel_core.c quad/src/quad_core.c step/src/step_core.c
+    bus/src/os_bus.c nav/nav_fsm.c nav/nav_safety.c nav/nav_recovery.c nav/nav_monitor.c)
+set(SOURCES ${ROOT}/tests/t6/test_main.c)
+foreach(m ${MODULES})
+    list(APPEND SOURCES ${ROOT}/${m})
+endforeach()

@@ -1,0 +1,481 @@
+{
+ "version": 1,
+ "author": "AMR",
+ "editor": "wokwi",
+ "parts": [
+  {
+   "type": "board-st-nucleo-c031c6",
+   "id": "nucleo",
+   "top": 0,
+   "left": 0,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-a4988",
+   "id": "drvl",
+   "top": -150,
+   "left": 260,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-stepper-motor",
+   "id": "motl",
+   "top": -200,
+   "left": 380,
+   "attrs": {
+    "size": "17"
+   }
+  },
+  {
+   "type": "wokwi-a4988",
+   "id": "drvr",
+   "top": 130,
+   "left": 260,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-stepper-motor",
+   "id": "motr",
+   "top": 80,
+   "left": 380,
+   "attrs": {
+    "size": "17"
+   }
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "estop",
+   "top": 300,
+   "left": 0,
+   "attrs": {
+    "color": "red",
+    "label": "E-STOP",
+    "bounce": "0"
+   }
+  },
+  {
+   "type": "wokwi-hc-sr04",
+   "id": "us",
+   "top": -260,
+   "left": 0,
+   "attrs": {
+    "distance": "100"
+   }
+  },
+  {
+   "type": "wokwi-ky-040",
+   "id": "encl",
+   "top": -120,
+   "left": -220,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-ky-040",
+   "id": "encr",
+   "top": 80,
+   "left": -220,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-logic-analyzer",
+   "id": "la",
+   "top": 330,
+   "left": 180,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "bl",
+   "top": 420,
+   "left": -220,
+   "attrs": {
+    "label": "BUMP L",
+    "color": "yellow",
+    "bounce": "0"
+   }
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "br",
+   "top": 420,
+   "left": -100,
+   "attrs": {
+    "label": "BUMP R",
+    "color": "yellow",
+    "bounce": "0"
+   }
+  },
+  {
+   "type": "wokwi-pushbutton",
+   "id": "rec",
+   "top": 420,
+   "left": 20,
+   "attrs": {
+    "label": "RECOVER (hold 2 s)",
+    "color": "green",
+    "bounce": "0"
+   }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "led",
+   "top": 400,
+   "left": 160,
+   "attrs": {
+    "color": "red",
+    "label": "FAULT"
+   }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "rled",
+   "top": 480,
+   "left": 150,
+   "attrs": {
+    "value": "330"
+   }
+  },
+  {
+   "type": "wokwi-buzzer",
+   "id": "buz",
+   "top": 390,
+   "left": 240,
+   "attrs": {
+    "volume": "0.05"
+   }
+  }
+ ],
+ "connections": [
+  [
+   "$serialMonitor:TX",
+   "nucleo:PA3",
+   "",
+   []
+  ],
+  [
+   "$serialMonitor:RX",
+   "nucleo:PA2",
+   "",
+   []
+  ],
+  [
+   "drvl:STEP",
+   "nucleo:PB4",
+   "green",
+   []
+  ],
+  [
+   "drvl:DIR",
+   "nucleo:PB5",
+   "blue",
+   []
+  ],
+  [
+   "drvl:ENABLE",
+   "nucleo:PA7",
+   "gray",
+   []
+  ],
+  [
+   "drvl:RESET",
+   "drvl:SLEEP",
+   "white",
+   []
+  ],
+  [
+   "drvl:VDD",
+   "nucleo:5V",
+   "red",
+   []
+  ],
+  [
+   "drvl:GND.1",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "drvl:1B",
+   "motl:A-",
+   "green",
+   []
+  ],
+  [
+   "drvl:1A",
+   "motl:A+",
+   "green",
+   []
+  ],
+  [
+   "drvl:2A",
+   "motl:B+",
+   "blue",
+   []
+  ],
+  [
+   "drvl:2B",
+   "motl:B-",
+   "blue",
+   []
+  ],
+  [
+   "drvr:STEP",
+   "nucleo:PB6",
+   "green",
+   []
+  ],
+  [
+   "drvr:DIR",
+   "nucleo:PB7",
+   "blue",
+   []
+  ],
+  [
+   "drvr:ENABLE",
+   "nucleo:PA7",
+   "gray",
+   []
+  ],
+  [
+   "drvr:RESET",
+   "drvr:SLEEP",
+   "white",
+   []
+  ],
+  [
+   "drvr:VDD",
+   "nucleo:5V",
+   "red",
+   []
+  ],
+  [
+   "drvr:GND.1",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "drvr:1B",
+   "motr:A-",
+   "green",
+   []
+  ],
+  [
+   "drvr:1A",
+   "motr:A+",
+   "green",
+   []
+  ],
+  [
+   "drvr:2A",
+   "motr:B+",
+   "blue",
+   []
+  ],
+  [
+   "drvr:2B",
+   "motr:B-",
+   "blue",
+   []
+  ],
+  [
+   "estop:1.l",
+   "nucleo:PA8",
+   "red",
+   []
+  ],
+  [
+   "estop:2.l",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "us:VCC",
+   "nucleo:5V",
+   "red",
+   []
+  ],
+  [
+   "us:GND",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "us:TRIG",
+   "nucleo:PA0",
+   "green",
+   []
+  ],
+  [
+   "us:ECHO",
+   "nucleo:PA6",
+   "blue",
+   []
+  ],
+  [
+   "encl:VCC",
+   "nucleo:5V",
+   "red",
+   []
+  ],
+  [
+   "encl:GND",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "encl:CLK",
+   "nucleo:PB0",
+   "orange",
+   []
+  ],
+  [
+   "encl:DT",
+   "nucleo:PB1",
+   "yellow",
+   []
+  ],
+  [
+   "encr:VCC",
+   "nucleo:5V",
+   "red",
+   []
+  ],
+  [
+   "encr:GND",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "encr:CLK",
+   "nucleo:PB2",
+   "purple",
+   []
+  ],
+  [
+   "encr:DT",
+   "nucleo:PB3",
+   "gray",
+   []
+  ],
+  [
+   "la:D0",
+   "nucleo:PB4",
+   "green",
+   []
+  ],
+  [
+   "la:D1",
+   "nucleo:PB5",
+   "blue",
+   []
+  ],
+  [
+   "la:D2",
+   "nucleo:PB6",
+   "green",
+   []
+  ],
+  [
+   "la:D3",
+   "nucleo:PB7",
+   "blue",
+   []
+  ],
+  [
+   "la:D5",
+   "nucleo:PA8",
+   "red",
+   []
+  ],
+  [
+   "la:GND",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "bl:1.l",
+   "nucleo:PA11",
+   "yellow",
+   []
+  ],
+  [
+   "bl:2.l",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "br:1.l",
+   "nucleo:PA12",
+   "yellow",
+   []
+  ],
+  [
+   "br:2.l",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "rec:1.l",
+   "nucleo:PA15",
+   "green",
+   []
+  ],
+  [
+   "rec:2.l",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "led:A",
+   "rled:1",
+   "red",
+   []
+  ],
+  [
+   "rled:2",
+   "nucleo:PC6",
+   "red",
+   []
+  ],
+  [
+   "led:C",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "buz:2",
+   "nucleo:PC7",
+   "orange",
+   []
+  ],
+  [
+   "buz:1",
+   "nucleo:GND.5",
+   "black",
+   []
+  ],
+  [
+   "la:D4",
+   "nucleo:PC6",
+   "red",
+   []
+  ],
+  [
+   "la:D6",
+   "nucleo:PC7",
+   "orange",
+   []
+  ]
+ ],
+ "dependencies": {}
+}

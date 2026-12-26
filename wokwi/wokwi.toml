@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+firmware = '../build/Release/Autonomous_Mobile_Robot.elf'
+elf = '../build/Release/Autonomous_Mobile_Robot.elf'

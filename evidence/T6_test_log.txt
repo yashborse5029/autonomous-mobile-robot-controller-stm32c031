@@ -1,0 +1,63 @@
+commit: not-committed
+compiler: gcc (Rev7, Built by MSYS2 project) 16.2.0
+TC-001 normal       conversion                         checks=2    PASS
+TC-002 boundary     conversion limits                  checks=4    PASS
+TC-003 normal       filter warm-up                     checks=2    PASS
+TC-004 fault        8 cm outlier rejected              checks=1    PASS
+TC-005 normal       real step accepted                 checks=1    PASS
+TC-006 fault        echo stuck high                    checks=1    PASS
+TC-007 fault        stuck low and no echo              checks=2    PASS
+TC-008 boundary     5th invalid raises fault           checks=2    PASS
+TC-009 recovery     sensor recovery                    checks=2    PASS
+TC-010 boundary     stale age limit                    checks=2    PASS
+TC-011 boundary     time wrap                          checks=1    PASS
+TC-012 boundary     out of range                       checks=1    PASS
+TC-013 normal       16 transitions                     checks=2    PASS
+TC-014 fault        invalid transition                 checks=1    PASS
+TC-015 boundary     position wrap up                   checks=1    PASS
+TC-016 boundary     position wrap down                 checks=1    PASS
+TC-017 normal       reversal no phantom                checks=1    PASS
+TC-018 normal       velocity and unknown               checks=2    PASS
+TC-019 boundary     invalid rate fault                 checks=2    PASS
+TC-020 fault        unexpected motion                  checks=1    PASS
+TC-021 normal       stop grace period                  checks=1    PASS
+TC-022 normal       independent speeds                 checks=2    PASS
+TC-023 normal       counted move                       checks=1    PASS
+TC-024 boundary     one step move                      checks=1    PASS
+TC-025 boundary     ttl expiry                         checks=3    PASS
+TC-026 fault        invalid commands                   checks=2    PASS
+TC-027 fault        inhibit silences                   checks=2    PASS
+TC-028 simultaneous five stale after stop              checks=7    PASS
+TC-029 fault        command while latched              checks=2    PASS
+TC-030 boundary     dir at zero speed                  checks=1    PASS
+TC-031 fault        frozen channel                     checks=2    PASS
+TC-032 boundary     queue full                         checks=9    PASS
+TC-033 boundary     sequence wrap                      checks=2    PASS
+TC-034 fault        gap reorder duplicate              checks=5    PASS
+TC-035 fault        stale epoch                        checks=2    PASS
+TC-036 fault        fault from every state             checks=9    PASS
+TC-037 normal       state transitions                  checks=4    PASS
+TC-038 normal       arbiter rules                      checks=3    PASS
+TC-039 fault        safety overrides                   checks=2    PASS
+TC-040 simultaneous three faults one tick              checks=3    PASS
+TC-041 recovery     short press denied                 checks=3    PASS
+TC-042 recovery     cause present denied               checks=2    PASS
+TC-043 recovery     self-check denied                  checks=2    PASS
+TC-044 recovery     valid recovery                     checks=3    PASS
+TC-045 boundary     band hysteresis                    checks=4    PASS
+TC-046 boundary     debounce                           checks=3    PASS
+TC-047 fault        stuck motion                       checks=2    PASS
+TC-048 recovery     deadlock retry then latch          checks=1    PASS
+TC-049 fault        heartbeat                          checks=2    PASS
+TC-050 normal       fault patterns                     checks=2    PASS
+TC-051 simultaneous inhibit on pulse with queued cmd   checks=2    PASS
+TC-052 regression   ttl restarts                       checks=2    PASS
+TC-053 regression   idle detector re-arms              checks=2    PASS
+TC-054 regression   driver enable settle               checks=2    PASS
+TOTAL cases=54 failed=0
+TRACE tests/t6/traces/t1_echo_faults.csv rows=23 expects=8 PASS
+TRACE tests/t6/traces/t2_approach_stale.csv rows=17 expects=4 PASS
+TRACE tests/t6/traces/t3_encoder_bounce.csv rows=23 expects=4 PASS
+TRACE tests/t6/traces/t4_estop.csv rows=12 expects=6 PASS
+TRACE tests/t6/traces/t5_ttl.csv rows=6 expects=4 PASS
+TRACE tests/t6/traces/t6_bus.csv rows=12 expects=6 PASS

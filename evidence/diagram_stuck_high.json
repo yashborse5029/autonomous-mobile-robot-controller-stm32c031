@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "author": "AMR",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-st-nucleo-c031c6",
+      "id": "nucleo",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-hc-sr04",
+      "id": "us",
+      "top": -120,
+      "left": 250,
+      "attrs": {
+        "distance": "100"
+      }
+    },
+    {
+      "type": "wokwi-logic-analyzer",
+      "id": "la",
+      "top": 150,
+      "left": 250,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 100,
+      "left": 400,
+      "attrs": {
+        "value": "10k"
+      }
+    }
+  ],
+  "connections": [
+    [ "$serialMonitor:TX", "nucleo:PA3", "", [] ],
+    [ "$serialMonitor:RX", "nucleo:PA2", "", [] ],
+
+    [ "us:VCC", "nucleo:5V", "red", [] ],
+    [ "us:GND", "nucleo:GND.5", "black", [] ],
+    [ "us:TRIG", "nucleo:PA0", "green", [] ],
+
+    [ "la:D0", "nucleo:PA0", "green", [] ],
+    [ "la:D1", "nucleo:PA6", "blue", [] ],
+    [ "la:GND", "nucleo:GND.5", "black", [] ],
+
+    [ "nucleo:PA6", "r1:1", "blue", [] ],
+    [ "r1:2", "nucleo:3V3", "red", [] ]
+  ],
+  "dependencies": {}
+}

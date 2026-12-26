@@ -1,0 +1,16 @@
+seq= 1 input=echo 140 cm            cycle=NO_DATA          now=NO_DATA          d=   0 age_ms=999 usable=0
+seq= 2 input=echo 140 cm            cycle=NO_DATA          now=NO_DATA          d=   0 age_ms=999 usable=0
+seq= 3 input=echo 140 cm            cycle=OK               now=OK               d=1400 age_ms= 56 usable=1
+seq= 4 input=echo 140 cm            cycle=OK               now=OK               d=1400 age_ms= 56 usable=1
+seq= 5 input=echo 140 cm            cycle=OK               now=OK               d=1400 age_ms= 56 usable=1
+seq= 6 input=line stuck HIGH        cycle=STUCK_HIGH       now=STUCK_HIGH       d=1400 age_ms=121 usable=0
+seq= 7 input=line stuck HIGH        cycle=STUCK_HIGH       now=STUCK_HIGH       d=1400 age_ms=186 usable=0
+seq= 8 input=line stuck HIGH        cycle=STUCK_HIGH       now=STALE            d=1400 age_ms=251 usable=0
+seq= 9 input=spike 8 cm             cycle=OUTLIER_REJECTED now=STALE            d=1400 age_ms=316 usable=0
+seq=10 input=echo 140 cm            cycle=OK               now=OK               d=1400 age_ms= 56 usable=1
+seq=11 input=line stuck LOW         cycle=STUCK_LOW        now=STUCK_LOW        d=1400 age_ms=121 usable=0
+seq=12 input=line stuck LOW         cycle=STUCK_LOW        now=STUCK_LOW        d=1400 age_ms=186 usable=0
+seq=13 input=line stuck LOW         cycle=STUCK_LOW        now=STALE            d=1400 age_ms=251 usable=0
+seq=14 input=line stuck LOW         cycle=STUCK_LOW        now=STALE            d=1400 age_ms=316 usable=0
+seq=15 input=line stuck LOW         cycle=SENSOR_FAULT     now=SENSOR_FAULT     d=1400 age_ms=999 usable=0
+seq=16 input=line stuck LOW         cycle=SENSOR_FAULT     now=SENSOR_FAULT     d=1400 age_ms=999 usable=0

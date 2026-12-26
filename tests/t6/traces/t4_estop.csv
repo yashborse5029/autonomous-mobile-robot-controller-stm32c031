@@ -1,0 +1,13 @@
+t_us,source,value
+0,cmd_l,800
+0,cmd_r,300
+150000,expect_speed_l,800
+150000,expect_speed_r,300
+151000,estop,1
+152000,expect_speed_l,0
+153000,cmd_l,800
+154000,clear,1
+254000,expect_speed_l,0
+254000,expect_stale,0
+255000,cmd_l,400
+355000,expect_speed_l,400
