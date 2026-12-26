@@ -1,0 +1,5 @@
+PARTIAL timing results (Wokwi). Not the required 1000-sample min/avg/max/stddev.
+Engine ISR, maximum only, from Task 3 (20 kHz build): 194 cycles
+Encoder ISR, maximum only, from Task 2: 132 cycles
+E-stop edge to last STEP edge, single observation, from Task 3: 6.8 us
+Other four timings: not measured
