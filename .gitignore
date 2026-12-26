@@ -2,3 +2,14 @@
 build/
 build_host/
 *.bak
+
+/D_S/
+*.elf
+*.hex
+*.bin
+*.o
+*.a
+*.map
+CMakeCache.txt
+CMakeFiles/
+.ninja_*
