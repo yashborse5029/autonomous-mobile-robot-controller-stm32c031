@@ -1,5 +1,5 @@
-# Task 5 build. Use INSTEAD OF include(app/app.cmake) in the top CMakeLists.txt.
-option(NAV_TEST_HOOKS "Serial fault injection and simulated encoders" ON)
+# Task 5/6 build. TEST_HOOKS is OFF unless asked for: cmake --preset Release -DTEST_HOOKS=ON
+option(TEST_HOOKS "UART test console and fault injection" OFF)
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}/nav_app.c
     ${CMAKE_CURRENT_LIST_DIR}/nav_storage.c
@@ -10,6 +10,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_LIST_DIR}
     ${CMAKE_CURRENT_LIST_DIR}/../app)
-if(NAV_TEST_HOOKS)
-    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE NAV_TEST_HOOKS)
+if(TEST_HOOKS)
+    target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_LIST_DIR}/test_hooks.c)
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE TEST_HOOKS)
 endif()

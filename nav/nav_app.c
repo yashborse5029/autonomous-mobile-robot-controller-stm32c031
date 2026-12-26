@@ -17,10 +17,6 @@ void enc_hal_get(int32_t pos[2], uint32_t *faults);
 void enc_hal_clear(void);
 __attribute__((noreturn)) void app_start(void);
 
-#ifndef DIAG_PUT
-#define DIAG_PUT(c) do { while ((USART2->ISR & (1u << 7)) == 0u) { } USART2->TDR = (uint8_t)(c); } while (0)
-#endif
-
 #define BUMP_L_PIN  GPIO_PIN_11     /* GPIOA, pull-up, pressed = low */
 #define BUMP_R_PIN  GPIO_PIN_12     /* GPIOA */
 #define RECOVER_PIN GPIO_PIN_15     /* GPIOA */
@@ -34,18 +30,8 @@ __attribute__((noreturn)) void app_start(void);
 #define F_ESTOP_FLAG 1u
 enum { MSG_STATE = 1, MSG_FAULT, MSG_BUMP, MSG_RECOVERY };
 
-/* test injection (stripped when NAV_TEST_HOOKS is not defined) */
-#define INJ_ESTOP 1u
-#define INJ_ULTRA 2u
-#define INJ_BUMP  4u
-#define INJ_NOTOK 8u
-#define INJ_WALL  16u
-static volatile uint32_t inj;
-#ifdef NAV_TEST_HOOKS
-static volatile uint32_t enc_sim = 1u;   /* Wokwi motors do not turn the encoders */
-#else
-static const uint32_t enc_sim = 0u;
-#endif
+/* Fault injection lives in test_hooks.c, which only TEST_HOOKS builds compile. */
+#include "test_hooks.h"
 
 static osThreadId_t tid[N_TASKS];
 static osMessageQueueId_t evq;
@@ -106,13 +92,12 @@ static void t_safety(void *arg)
     uint32_t entered = 0u, hb_time, prev_causes = 0u, hb_good = 1u;
     uint32_t prev_dir[2] = { 1u, 1u };
     (void)arg;
-    DIAG_PUT('a');
     hb_time = osKernelGetTickCount() + 500u;      /* start-up grace */
 
     for (;;) {
         (void)osThreadFlagsWait(F_ESTOP_FLAG, osFlagsWaitAny, 5u);
         uint32_t now = osKernelGetTickCount();
-        uint32_t in = inj;                        /* one read: same-tick sampling */
+        uint32_t in = TH_INJ();                   /* one read: same-tick sampling */
         uint32_t idr = GPIOA->IDR;
 
         bool new_bump = debounce_update(&bl, (idr & BUMP_L_PIN) == 0u);
@@ -120,7 +105,7 @@ static void t_safety(void *arg)
         static uint32_t prev_inj_bump;
         new_bump |= (in & INJ_BUMP) != 0u && prev_inj_bump == 0u;
         prev_inj_bump = in & INJ_BUMP;
-        (void)debounce_update(&rb, (idr & RECOVER_PIN) == 0u);
+        bool new_button = debounce_update(&rb, (idr & RECOVER_PIN) == 0u);
 
         es_reading_t r = es_hal_read();
         ultra_ok = r.usable && r.status == ES_OK && (in & (INJ_ULTRA | INJ_NOTOK)) == 0u;
@@ -154,7 +139,7 @@ static void t_safety(void *arg)
         for (unsigned i = 0; i < 2u; i++) {
             const step_channel_t *c = &g_step.ch[i];
             if (c->dir != prev_dir[i]) { sk[i].running = false; prev_dir[i] = c->dir; }
-            int32_t enc = enc_sim ? (int32_t)(c->steps_emitted * 2u / 5u) : pos[i];
+            int32_t enc = TH_ENC_SIM() ? (int32_t)(c->steps_emitted * 2u / 5u) : pos[i];
             if (stuck_update(&sk[i], c->speed_m != 0u && !g_step.latched,
                              c->steps_emitted, enc, now)) {
                 fresh |= 1u << F_STUCK_MOTION;
@@ -224,9 +209,9 @@ static void t_safety(void *arg)
         if (flog.active != 0u && state != ST_FAULT_LATCHED && state != ST_RECOVERY_WAIT) {
             apply(EV_FAULT, now, &entered);       /* deadlock latched just above */
         }
-#ifdef NAV_TEST_HOOKS
-        if (inj & 0x100u) { inj &= ~0x100u; apply(EV_ARM, now, &entered); }
-#endif
+        /* Arm: a NEW press of the recover button in SAFE_IDLE (the table ignores it
+         * in every other state). A button still held from recovery does not count. */
+        if (new_button || TH_TAKE_ARM()) apply(EV_ARM, now, &entered);
         bool led, buz;
         fault_pattern(flog.active, now, &led, &buz);
         GPIOC->BSRR = (led ? LED_PIN : (uint32_t)LED_PIN << 16) |
@@ -238,7 +223,6 @@ static void t_motor(void *arg)
 {
     uint32_t seq = 0u;
     (void)arg;
-    DIAG_PUT('b');
 
     for (;;) {
         int32_t was = osKernelLock();
@@ -266,7 +250,6 @@ static void t_sensor(void *arg)
 {
     uint32_t next = osKernelGetTickCount(), n = 0u;
     (void)arg;
-    DIAG_PUT('c');
 
     for (;;) {
         es_hal_poll();
@@ -285,7 +268,6 @@ static void t_sensor(void *arg)
 static void t_nav(void *arg)
 {
     (void)arg;
-    DIAG_PUT('d');
 
     for (;;) {
         nav_cmd_t c = { g_step.epoch, NAV_CRUISE_SPS, NAV_CRUISE_SPS };
@@ -356,48 +338,39 @@ static void table(void)
     }
     put_u("bumper count=", bump_count); put_u(" last_ms=", bump_ms);
     put_u(" safe_state_entries=", safe_entries); put_u(" epoch=", g_step.epoch);
-    put_u(" enc_sim=", enc_sim); flush();
+    put_u(" enc_sim=", TH_ENC_SIM()); flush();
 }
 
-static void key(char k)
+#ifdef TEST_HOOKS
+static void console_poll(void)
 {
-    switch (k) {
-    case 's': status(); table(); break;
-#ifdef NAV_TEST_HOOKS
-    case 'a': inj |= 0x100u; break;                     /* arm */
-    case 'e': inj ^= INJ_ESTOP; break;
-    case 'u': inj ^= INJ_ULTRA; break;
-    case 'b': inj ^= INJ_BUMP; break;
-    case 'j': inj ^= INJ_NOTOK; break;
-    case 'z': inj ^= INJ_WALL; break;
-    case '5': inj |= INJ_ESTOP | INJ_ULTRA | INJ_BUMP; break;   /* one write = same tick */
-    case '0': inj = 0u; break;                          /* remove all injected causes */
-    case 'n': enc_sim ^= 1u; break;
-    case 'h':
-        if (osThreadGetState(tid[N_NAV]) == osThreadBlocked || osThreadGetState(tid[N_NAV]) == osThreadReady) {
-            static uint32_t off;
-            off ^= 1u;
-            if (off) (void)osThreadSuspend(tid[N_NAV]); else (void)osThreadResume(tid[N_NAV]);
-            put_u("t_nav suspended=", off); put_u(" at ms=", osKernelGetTickCount()); flush();
-        }
-        break;
-#endif
-    default: break;
+    if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_ORE)) __HAL_UART_CLEAR_OREFLAG(&huart2);
+    if (!__HAL_UART_GET_FLAG(&huart2, UART_FLAG_RXNE)) return;
+    char k = (char)(huart2.Instance->RDR & 0xFFu);
+    if (k == 's') { status(); table(); return; }
+    int hang = th_key(k, tid[N_NAV]);
+    if (hang >= 0) {
+        put_u("t_nav suspended=", (uint32_t)hang); put_u(" at ms=", osKernelGetTickCount()); flush();
     }
 }
+#endif
 
 static void t_log(void *arg)
 {
     uint32_t last = 0u;
     nav_event_msg_t m;
     (void)arg;
-    DIAG_PUT('e');
-    put_s(" keys: a arm  e estop  u sensor  b bumper  j notOK  z wall  5 all  0 release  n encsim  h hang  s table");
+#ifdef TEST_HOOKS
+    put_s("TEST BUILD keys: a arm e estop u sensor b bumper j notOK z wall 5 all 0 release n encsim h hang s table");
     flush();
+#else
+    (void)table;                      /* the fault table is a test-console command */
+#endif
 
     for (;;) {
-        if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_ORE)) __HAL_UART_CLEAR_OREFLAG(&huart2);
-        if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_RXNE)) key((char)(huart2.Instance->RDR & 0xFFu));
+#ifdef TEST_HOOKS
+        console_poll();
+#endif
         while (osMessageQueueGet(evq, &m, NULL, 0u) == osOK) {
             put_u("EV ms=", m.ms);
             if (m.type == MSG_STATE) { put_s(" STATE "); put_s(state_name[m.a]); put_s(" -> "); put_s(state_name[m.b]); }
@@ -427,14 +400,11 @@ void app_start(void)
     g.Pin = LED_PIN | BUZZ_PIN;
     HAL_GPIO_Init(GPIOC, &g);
 
-    DIAG_PUT('S');
     (void)osKernelInitialize();
     evq = osMessageQueueNew(EVQ_LEN, sizeof(nav_event_msg_t), &nav_evq_attr);
     hb = osEventFlagsNew(&nav_hb_attr);
-    DIAG_PUT('O');
     for (int i = 0; i < N_TASKS; i++) tid[i] = osThreadNew(entry[i], NULL, &nav_thread_attr[i]);
     if (!evq || !hb || !tid[N_SAFETY] || !tid[N_MOTOR] || !tid[N_SENSOR] || !tid[N_NAV] || !tid[N_LOG]) {
-        DIAG_PUT('X');
         Error_Handler();
     }
 
@@ -447,7 +417,6 @@ void app_start(void)
     for (uint32_t n = 0u; n < 100000u && IWDG->SR != 0u; n++) { }
     IWDG->KR = 0xAAAAu;
 
-    DIAG_PUT('K');
     (void)osKernelStart();
     Error_Handler();
     for (;;) {
