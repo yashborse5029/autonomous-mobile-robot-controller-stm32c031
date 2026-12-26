@@ -13,3 +13,5 @@ build_host/
 CMakeCache.txt
 CMakeFiles/
 .ninja_*
+
+*.backup
