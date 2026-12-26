@@ -48,7 +48,7 @@ void step_hal_irq(void)
     uint32_t start = SysTick->VAL;
 
     __HAL_TIM_CLEAR_FLAG(&htim16, TIM_FLAG_UPDATE);
-    return; /* TEST */ step_tick(&g_step); uint32_t mid = SysTick->VAL;
+    step_tick(&g_step);
     write_pins();
 
     uint32_t end = SysTick->VAL;
